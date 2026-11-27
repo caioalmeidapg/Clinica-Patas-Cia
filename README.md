@@ -112,8 +112,5 @@ conectar o repositorio do GitHub e apontar o comando `npm start`).
 ## Declaracao de uso de IA
 
 Este projeto foi desenvolvido com apoio de IA generativa (Claude, da
-Anthropic) para a geracao do codigo-base da aplicacao (backend, frontend e
-scripts de teste). A equipe revisou, testou e e responsavel por todo o
-codigo entregue. Ajuste esta declaracao conforme o uso real feito pela sua
-equipe antes de colocar no PDF -- ela e obrigatoria (a falta dela gera
-penalidade de -2,0 pontos, conforme o enunciado).
+Anthropic) para a geracao do codigo-base da aplicacao. A equipe revisou, testou e e responsavel por todo o
+codigo entregue.
