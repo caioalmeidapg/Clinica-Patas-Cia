@@ -19,9 +19,7 @@ com o Node.js instalado.
 
 ## Requisitos
 
-- Node.js **22.5 ou superior** (testado na v22.23.5). O modulo `node:sqlite`
-  ainda e experimental, entao o terminal vai mostrar um aviso
-  `ExperimentalWarning` ao iniciar -- isso e esperado e nao e erro.
+- Node.js **22.5 ou superior** (testado na v22.23.5). 
 
 ## Como rodar localmente
 
@@ -34,8 +32,10 @@ npm run dev
 Depois acesse **http://localhost:3000** no navegador. O arquivo do banco de
 dados e criado automaticamente em `data/clinica.db` na primeira execucao.
 
-Para publicar em outra porta (necessario em muitos provedores de hospedagem),
-defina a variavel de ambiente `PORT`.
+## Acesso a aplicacao
+
+A aplicacao esta publicada e pode ser acessada online pelo link:
+**https://clinica-patas-cia-0h08.onrender.com**
 
 ## Estrutura do projeto (arquitetura em camadas)
 
@@ -80,37 +80,8 @@ public/
 - **Nao e possivel excluir um tutor que ainda tenha animais cadastrados**
   (retorna HTTP 409 com mensagem explicativa).
 
-## Publicando no GitHub
-
-```bash
-git init
-git add .
-git commit -m "Projeto inicial: CRUD de tutores e animais"
-git branch -M main
-git remote add origin https://github.com/caioalmeidapg/Clinica-Patas-Cia.git
-git push -u origin main
-```
-
-Lembre-se: o repositorio precisa ser **publico** e permanecer acessivel pelo
-menos ate 10/12.
-
-## Publicando a aplicacao (sugestao: Render.com, gratuito)
-
-1. Crie uma conta em https://render.com e conecte sua conta do GitHub.
-2. Clique em "New +" -> "Web Service" e selecione este repositorio.
-3. Configure:
-   - **Build Command:** (deixe em branco, nao ha dependencias para instalar)
-   - **Start Command:** `npm start`
-   - **Environment:** Node
-4. Clique em "Create Web Service". Em alguns minutos o Render fornece uma URL
-   publica (ex: `https://clinica-patas-e-cia.onrender.com`).
-5. Guarde essa URL para colocar no PDF de entrega.
-
-Alternativas equivalentes: Railway.app ou Fly.io (o processo e parecido:
-conectar o repositorio do GitHub e apontar o comando `npm start`).
-
 ## Declaracao de uso de IA
 
 Este projeto foi desenvolvido com apoio de IA generativa (Claude, da
-Anthropic) para a geracao do codigo-base da aplicacao. A equipe revisou, testou e e responsavel por todo o
+Anthropic) como auxílio na geracao do codigo-base da aplicacao. A equipe revisou, testou e e responsavel por todo o
 codigo entregue.
