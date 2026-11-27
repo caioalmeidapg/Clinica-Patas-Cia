@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Clinica Patas &amp; Cia - Tutores</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topo">
+    <h1>Clinica Patas &amp; Cia</h1>
+    <div class="subtitulo">Cadastro de tutores e animais</div>
+  </header>
+
+  <main>
+    <div class="barra-acoes">
+      <h2 style="margin:0">Tutores</h2>
+      <a class="botao" href="/tutor-form.html">+ Novo tutor</a>
+    </div>
+
+    <div id="erro" class="alerta-erro"></div>
+    <div id="conteudo">Carregando...</div>
+  </main>
+
+  <script type="module">
+    import { api, mostrarErro, ocultarErro } from '/js/api.js';
+
+    const conteudo = document.getElementById('conteudo');
+    const erroEl = document.getElementById('erro');
+
+    async function carregar() {
+      ocultarErro(erroEl);
+      try {
+        const tutores = await api.listarTutores();
+        renderizar(tutores);
+      } catch (e) {
+        mostrarErro(erroEl, e);
+        conteudo.innerHTML = '';
+      }
+    }
+
+    function renderizar(tutores) {
+      if (tutores.length === 0) {
+        conteudo.innerHTML = '<div class="vazio">Nenhum tutor cadastrado ainda.</div>';
+        return;
+      }
+
+      const linhas = tutores.map((t) => `
+        <tr>
+          <td>${escapeHtml(t.nome)}</td>
+          <td>${escapeHtml(t.telefone)}</td>
+          <td>${escapeHtml(t.email || '-')}</td>
+          <td class="acoes">
+            <a class="botao secundario" href="/animais.html?tutorId=${t.id}">Ver animais</a>
+            <a class="botao secundario" href="/tutor-form.html?id=${t.id}">Editar</a>
+            <button class="botao perigo" data-id="${t.id}" data-nome="${escapeHtml(t.nome)}">Excluir</button>
+          </td>
+        </tr>
+      `).join('');
+
+      conteudo.innerHTML = `
+        <table>
+          <thead>
+            <tr><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Acoes</th></tr>
+          </thead>
+          <tbody>${linhas}</tbody>
+        </table>
+      `;
+
+      conteudo.querySelectorAll('button[data-id]').forEach((btn) => {
+        btn.addEventListener('click', () => excluir(btn.dataset.id, btn.dataset.nome));
+      });
+    }
+
+    async function excluir(id, nome) {
+      if (!confirm(`Excluir o tutor "${nome}"? Essa acao nao pode ser desfeita.`)) return;
+      ocultarErro(erroEl);
+      try {
+        await api.excluirTutor(id);
+        carregar();
+      } catch (e) {
+        mostrarErro(erroEl, e);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+      })[c]);
+    }
+
+    carregar();
+  </script>
+</body>
+</html>

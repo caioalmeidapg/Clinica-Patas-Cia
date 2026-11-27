@@ -1,0 +1,14 @@
+{
+  "name": "clinica-patas-e-cia",
+  "version": "1.0.0",
+  "description": "Sistema web para a Clinica Patas & Cia - cadastro de tutores e animais",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node --watch server/server.js"
+  },
+  "license": "MIT"
+}

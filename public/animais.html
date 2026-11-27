@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Clinica Patas &amp; Cia - Animais do Tutor</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topo">
+    <h1>Clinica Patas &amp; Cia</h1>
+    <div class="subtitulo" id="subtitulo-tutor">Animais do tutor</div>
+  </header>
+
+  <main>
+    <a class="link-voltar" href="/index.html">&larr; Voltar para a lista de tutores</a>
+
+    <div id="erro" class="alerta-erro"></div>
+
+    <div class="barra-acoes">
+      <h2 style="margin:0">Animais</h2>
+      <button class="botao" id="btn-novo-animal">+ Novo animal</button>
+    </div>
+
+    <div id="lista-animais">Carregando...</div>
+
+    <form class="formulario" id="form-animal" style="display:none; margin-top: 1.5rem;">
+      <h3 id="form-titulo" style="margin-top:0">Novo animal</h3>
+      <input type="hidden" id="animal-id" />
+
+      <div class="campo">
+        <label for="nome">Nome *</label>
+        <input type="text" id="nome" name="nome" required />
+      </div>
+
+      <div class="campo">
+        <label for="especie">Especie *</label>
+        <select id="especie" name="especie" required>
+          <option value="">Selecione...</option>
+          <option value="Cao">Cao</option>
+          <option value="Gato">Gato</option>
+          <option value="Outro">Outro</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label for="raca">Raca</label>
+        <input type="text" id="raca" name="raca" />
+      </div>
+
+      <div class="campo">
+        <label for="idade">Idade (anos)</label>
+        <input type="number" id="idade" name="idade" min="0" step="1" />
+      </div>
+
+      <div class="campo">
+        <label for="observacoes">Observacoes</label>
+        <textarea id="observacoes" name="observacoes" rows="3"></textarea>
+      </div>
+
+      <div class="acoes-form">
+        <button type="submit" class="botao">Salvar</button>
+        <button type="button" class="botao secundario" id="btn-cancelar">Cancelar</button>
+      </div>
+    </form>
+  </main>
+
+  <script type="module">
+    import { api, mostrarErro, ocultarErro } from '/js/api.js';
+
+    const params = new URLSearchParams(location.search);
+    const tutorId = params.get('tutorId');
+    const erroEl = document.getElementById('erro');
+    const listaEl = document.getElementById('lista-animais');
+    const form = document.getElementById('form-animal');
+    const formTitulo = document.getElementById('form-titulo');
+    const animalIdInput = document.getElementById('animal-id');
+
+    if (!tutorId) {
+      mostrarErro(erroEl, new Error('Nenhum tutor informado. Volte para a lista de tutores.'));
+    }
+
+    async function carregar() {
+      ocultarErro(erroEl);
+      try {
+        const [tutor, animais] = await Promise.all([
+          api.buscarTutor(tutorId),
+          api.listarAnimaisDoTutor(tutorId),
+        ]);
+        document.getElementById('subtitulo-tutor').textContent = `Animais de ${tutor.nome}`;
+        renderizarLista(animais);
+      } catch (e) {
+        mostrarErro(erroEl, e);
+        listaEl.innerHTML = '';
+      }
+    }
+
+    function renderizarLista(animais) {
+      if (animais.length === 0) {
+        listaEl.innerHTML = '<div class="vazio">Nenhum animal cadastrado para este tutor.</div>';
+        return;
+      }
+      const linhas = animais.map((a) => `
+        <tr>
+          <td>${escapeHtml(a.nome)}</td>
+          <td>${escapeHtml(a.especie)}</td>
+          <td>${escapeHtml(a.raca || '-')}</td>
+          <td>${a.idade ?? '-'}</td>
+          <td class="acoes">
+            <button class="botao secundario" data-editar="${a.id}">Editar</button>
+            <button class="botao perigo" data-excluir="${a.id}" data-nome="${escapeHtml(a.nome)}">Excluir</button>
+          </td>
+        </tr>
+      `).join('');
+
+      listaEl.innerHTML = `
+        <table>
+          <thead><tr><th>Nome</th><th>Especie</th><th>Raca</th><th>Idade</th><th>Acoes</th></tr></thead>
+          <tbody>${linhas}</tbody>
+        </table>
+      `;
+
+      listaEl.querySelectorAll('button[data-editar]').forEach((btn) => {
+        btn.addEventListener('click', () => editar(btn.dataset.editar));
+      });
+      listaEl.querySelectorAll('button[data-excluir]').forEach((btn) => {
+        btn.addEventListener('click', () => excluir(btn.dataset.excluir, btn.dataset.nome));
+      });
+    }
+
+    function abrirFormularioNovo() {
+      form.reset();
+      animalIdInput.value = '';
+      formTitulo.textContent = 'Novo animal';
+      form.style.display = 'block';
+      form.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function editar(id) {
+      ocultarErro(erroEl);
+      try {
+        const animal = await api.buscarAnimal(id);
+        animalIdInput.value = animal.id;
+        form.nome.value = animal.nome;
+        form.especie.value = animal.especie;
+        form.raca.value = animal.raca || '';
+        form.idade.value = animal.idade ?? '';
+        form.observacoes.value = animal.observacoes || '';
+        formTitulo.textContent = `Editar ${animal.nome}`;
+        form.style.display = 'block';
+        form.scrollIntoView({ behavior: 'smooth' });
+      } catch (e) {
+        mostrarErro(erroEl, e);
+      }
+    }
+
+    async function excluir(id, nome) {
+      if (!confirm(`Excluir o animal "${nome}"?`)) return;
+      ocultarErro(erroEl);
+      try {
+        await api.excluirAnimal(id);
+        carregar();
+      } catch (e) {
+        mostrarErro(erroEl, e);
+      }
+    }
+
+    document.getElementById('btn-novo-animal').addEventListener('click', abrirFormularioNovo);
+    document.getElementById('btn-cancelar').addEventListener('click', () => {
+      form.style.display = 'none';
+    });
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      ocultarErro(erroEl);
+      const dados = {
+        nome: form.nome.value,
+        especie: form.especie.value,
+        raca: form.raca.value,
+        idade: form.idade.value,
+        observacoes: form.observacoes.value,
+      };
+      try {
+        if (animalIdInput.value) {
+          await api.atualizarAnimal(animalIdInput.value, dados);
+        } else {
+          await api.criarAnimal(tutorId, dados);
+        }
+        form.style.display = 'none';
+        carregar();
+      } catch (e) {
+        mostrarErro(erroEl, e);
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+      })[c]);
+    }
+
+    if (tutorId) carregar();
+  </script>
+</body>
+</html>

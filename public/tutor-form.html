@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Clinica Patas &amp; Cia - Cadastro de Tutor</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="topo">
+    <h1>Clinica Patas &amp; Cia</h1>
+    <div class="subtitulo" id="subtitulo">Novo tutor</div>
+  </header>
+
+  <main>
+    <a class="link-voltar" href="/index.html">&larr; Voltar para a lista de tutores</a>
+
+    <div id="erro" class="alerta-erro"></div>
+
+    <form class="formulario" id="form-tutor">
+      <div class="campo">
+        <label for="nome">Nome *</label>
+        <input type="text" id="nome" name="nome" required />
+      </div>
+
+      <div class="campo">
+        <label for="telefone">Telefone *</label>
+        <input type="text" id="telefone" name="telefone" placeholder="(85) 99999-9999" required />
+        <span class="ajuda">Formato: (99) 99999-9999</span>
+      </div>
+
+      <div class="campo">
+        <label for="email">E-mail</label>
+        <input type="email" id="email" name="email" />
+      </div>
+
+      <div class="acoes-form">
+        <button type="submit" class="botao">Salvar</button>
+        <a class="botao secundario" href="/index.html">Cancelar</a>
+      </div>
+    </form>
+  </main>
+
+  <script type="module">
+    import { api, mostrarErro, ocultarErro, mascararTelefone } from '/js/api.js';
+
+    const params = new URLSearchParams(location.search);
+    const tutorId = params.get('id');
+    const form = document.getElementById('form-tutor');
+    const erroEl = document.getElementById('erro');
+    const subtitulo = document.getElementById('subtitulo');
+
+    document.getElementById('telefone').addEventListener('input', (e) => {
+      e.target.value = mascararTelefone(e.target.value);
+    });
+
+    async function carregarParaEdicao() {
+      if (!tutorId) return;
+      subtitulo.textContent = 'Editar tutor';
+      try {
+        const tutor = await api.buscarTutor(tutorId);
+        form.nome.value = tutor.nome;
+        form.telefone.value = tutor.telefone;
+        form.email.value = tutor.email || '';
+      } catch (e) {
+        mostrarErro(erroEl, e);
+      }
+    }
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      ocultarErro(erroEl);
+      const dados = {
+        nome: form.nome.value,
+        telefone: form.telefone.value,
+        email: form.email.value,
+      };
+      try {
+        if (tutorId) {
+          await api.atualizarTutor(tutorId, dados);
+        } else {
+          await api.criarTutor(dados);
+        }
+        location.href = '/index.html';
+      } catch (e) {
+        mostrarErro(erroEl, e);
+      }
+    });
+
+    carregarParaEdicao();
+  </script>
+</body>
+</html>
